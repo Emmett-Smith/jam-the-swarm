@@ -1,0 +1,16 @@
+/* Puts the final numbers into the page. node build_results.js scratch/final/*.jsonl */
+const { execFileSync } = require("child_process"), fs = require("fs");
+const out = JSON.parse(execFileSync("node", ["summary.js", ...process.argv.slice(2)], { env: { ...process.env, TABLE: "" }, maxBuffer: 1e8 }));
+fs.writeFileSync("results.json", JSON.stringify(out, null, 1));
+const f = (v) => v < 10 ? v.toFixed(1) : v.toFixed(0), COLS = [["solo", "Alone"], ["naive", "Naive sharing"], ["careful", "Careful sharing"], ["joint", "One shared filter"], ["map", "Shared, with map"]];
+const flights = Object.values(out).reduce((s, c) => s + Object.values(c).reduce((a, v) => a + v.flights, 0), 0), all = out["All 16 fed the same fake"].map, slow = out["All 16, very slow fake"].map, calm = out["No attack"].map;
+const table = `<table><thead><tr><th>Average error after 60 s of attack</th>${COLS.map((c) => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${Object.entries(out).map(([n, c]) => { const low = Math.min(...COLS.map(([k]) => c[k].error[0])); return `<tr><td>${n}</td>${COLS.map(([k]) => `<td${c[k].error[0] <= low * 1.1 ? ' class="best"' : ""}>${f(c[k].error[0])} m</td>`).join("")}</tr>`; }).join("")}</tbody></table>`;
+const html = `<h2>Test results</h2><p>${flights.toLocaleString("en-US")} flights on random seeds never used while tuning, ${calm.flights} for each number.</p>${table}
+<p>When everyone gets the same fake, distances cannot reveal it. The GPS-free filter exposed it in ${all.exposed} of ${all.flights} flights, typically ${Math.round(all.exposedAfter)} seconds in. A very slow fake, 0.2 m/s, was exposed in ${slow.exposed} of ${slow.flights}. With no attack it raised ${calm.exposed} false alarms in ${calm.flights} flights.</p>
+<h2>How it works</h2><p><b>Alone.</b> A motion sensor adds up accelerations. Its small steady error becomes a large position error within a minute. GPS normally corrects it.</p>
+<p><b>Shared distances.</b> Drones measure the distance to up to five neighbors by radio. One Kalman filter follows all 16 drones and how their mistakes are linked, so one drone with GPS can hold the others in place. If GPS disagrees with the filter, that fix is ignored.</p>
+<p><b>Ground map.</b> A downward radar gives height above the ground. Where the ground slopes, a mismatch with the stored map says which way the drone has slid. A second filter uses this and never GPS. When the two filters disagree by more than the second could be wrong, the swarm drops GPS.</p>
+<p><b>Why sharing is tricky.</b> If two drones trade estimates and each treats the other as fresh news, they count the same evidence twice and become sure of a wrong answer. They then reject good GPS and end up worse off than flying alone. Careful sharing avoids that but gives up accuracy.</p>
+<h2>Limits</h2><p>This is a simulation with an invented canyon. The shared filter needs every reading in one place and assumes radio links between drones survive the jamming. The map helps only where the ground has shape; over flat land it would not. Drones here are drawn about eight times life size.</p>
+<form method="dialog"><button id="shut">Close</button></form>`;
+fs.writeFileSync("web/results.js", `window.SWARM_ABOUT = ${JSON.stringify(html)};\n`);

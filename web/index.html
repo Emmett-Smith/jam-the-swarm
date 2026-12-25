@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam the swarm: drones that navigate without GPS</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="view" aria-label="3D view of sixteen drones flying a canyon. Click the ground to place a jammer."></canvas>
+<header>
+  <h1>Jam the swarm</h1>
+  <p id="lede">Sixteen drones fly a canyon by GPS. Take it away and watch them find their way by measuring the distance to each other and to the ground.</p>
+</header>
+<section id="tools" aria-label="Attack">
+  <div class="set" role="group" aria-label="What a click on the ground does">
+    <button data-tool="jam">Place a jammer</button><button data-tool="spoof">Place a fake GPS</button><button data-tool="none">Look around</button>
+  </div>
+  <label id="reach">Reach <input type="range" min="150" max="900" step="10" value="420"><output>420 m</output></label>
+  <div class="set"><button id="clear">Remove all</button><button id="again">Restart</button><button id="pause">Pause</button><button id="fast" aria-pressed="false">4x speed</button></div>
+</section>
+<aside id="side">
+  <table>
+    <thead><tr><th></th><th>Average error</th><th>Worst</th></tr></thead>
+    <tbody>
+      <tr><td><i class="key team"></i><span id="who">Swarm shares distances</span></td><td id="e-team"></td><td id="w-team"></td></tr>
+      <tr><td><i class="key solo"></i>Each drone alone</td><td id="e-solo"></td><td id="w-solo"></td></tr>
+    </tbody>
+  </table>
+  <canvas id="plot" width="640" height="300" aria-label="Position error over time"></canvas>
+  <p id="say" role="status"></p>
+  <div class="set" id="scenes" role="group" aria-label="Try one"><button data-scene="jam">Jam the canyon</button><button data-scene="few">Fool a few</button><button data-scene="all">Fool everyone</button></div>
+  <button id="map" aria-pressed="false"><b>Ground map</b>Give the teal swarm a downward radar and a map of the canyon</button>
+  <button class="link" id="how">How it works, and test results</button>
+</aside>
+<dialog id="about" tabindex="-1" aria-label="How it works, and test results"></dialog>
+<script src="three.js"></script>
+<script src="sim.js?v=2"></script>
+<script src="results.js?v=2"></script>
+<script src="view.js?v=2"></script>
+</body>
+</html>
