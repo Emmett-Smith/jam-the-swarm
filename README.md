@@ -1,5 +1,7 @@
 # Jam the swarm: 16 drones that navigate without GPS
 
+**[Open it in your browser](https://emmett-smith.github.io/jam-the-swarm/web/)**. Nothing to install.
+
 Sixteen drones fly a canyon. You jam their GPS, or feed them a fake one, and watch whether they still know where they are. Two swarms fly the same attack side by side: purple drones each on their own, teal drones measuring the distance to each other and tracking all 16 positions in one Kalman filter. Switch on the ground map and the teal swarm also reads the shape of the land below.
 
 Open [web/index.html](web/index.html) in a browser. No install, works offline.
